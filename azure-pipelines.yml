@@ -34,7 +34,7 @@ steps:
         --template-file Infrastructure/st.bicep \
         --query "properties.outputs.storageAccountName.value" \
         -o tsv)
-
+      echo "Storage account name: $STORAGE_NAME"
       echo "##vso[task.setvariable variable=STORAGE_NAME]$STORAGE_NAME"
 
 - task: AzureCLI@2
@@ -49,7 +49,20 @@ steps:
         --template-file Infrastructure/kv.bicep \
         --query "properties.outputs.keyvaultName.value" \
         -o tsv)
-
+      echo "KeyVault name: $KV_NAME"
       echo "##vso[task.setvariable variable=KEYVAULT_NAME]$KEYVAULT_NAME"
 
+- task: AzureCLI@2
+  displayName: "Deploy App Service Plan"
+  inputs:
+    azureSubscription: "Arroyo_Challenge-Reto_EitanChavez"
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      ASP_ID=$(az deployment group create \
+        --resource-group $(RG_NAME) \
+        --template-file Infrastructure/sp_plan.bicep \
+        --query properties.outputs.aspId.value -o tsv)
+      echo "ASP id: $ASP_ID"
+      echo "##vso[task.setvariable variable=ASP_ID]$ASP_ID"
 
