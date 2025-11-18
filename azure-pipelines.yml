@@ -10,7 +10,7 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  RG_NAME: "RG-Eitan"
+- group: EitanChavez-Variables
 
 steps:  
 - task: AzureCLI@2
@@ -20,7 +20,7 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      az group create --name $(RG_NAME) --location eastus
+      az group create --name $(RG_NAME) --location $(RG_LOCATION)
 
 - task: AzureCLI@2
   displayName: "Deploy Storage Account"
