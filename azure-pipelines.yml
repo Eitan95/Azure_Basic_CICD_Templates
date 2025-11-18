@@ -9,21 +9,40 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
-steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+variables:
+  RG_NAME: "RG-Eitan"
 
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
-  
+steps:  
 - task: AzureCLI@2
   inputs:
     azureSubscription: 'Arroyo_Challenge-Reto_EitanChavez'
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-
       az account show
+
+- task: AzureCLI@2
+  displayName: "Deploy Storage Account"
+  inputs:
+    azureSubscription: "Arroyo_Challenge-Reto_EitanChavez"
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az deployment group create \
+        --resource-group $(RG_NAME) \
+        --template-file Infrastructure/st.bicep \
+        --output json > st.json
+
+- task: AzureCLI@2
+  displayName: "Deploy KeyVault"
+  inputs:
+    azureSubscription: "Arroyo_Challenge-Reto_EitanChavez"
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az deployment group create \
+        --resource-group $(RG_NAME) \
+        --template-file Infrastructure/kv.bicep \
+        --output json > kv.json
+
 
