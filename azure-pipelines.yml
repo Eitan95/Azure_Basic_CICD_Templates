@@ -17,8 +17,8 @@ steps:
   displayName: Create RG
   inputs:
     azureSubscription: 'Arroyo_Challenge-Reto_EitanChavez'
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
+    scriptType: bash
+    scriptLocation: inlineScript
     inlineScript: |
       az group create --name $(RG_NAME) --location $(LOCATION)
 
@@ -29,10 +29,13 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      az deployment group create \
+      STORAGE_NAME=$(az deployment group create \
         --resource-group $(RG_NAME) \
         --template-file Infrastructure/st.bicep \
-        --query "properties.outputs.storageAccountName.value" 
+        --query "properties.outputs.storageAccountName.value" \
+        -o tsv)
+
+      echo "##vso[task.setvariable variable=STORAGE_NAME]$STORAGE_NAME"
 
 - task: AzureCLI@2
   displayName: "Deploy KeyVault"
@@ -41,9 +44,12 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      az deployment group create \
+      KEYVAULT_NAME=$(az deployment group create \
         --resource-group $(RG_NAME) \
         --template-file Infrastructure/kv.bicep \
-        --query "properties.outputs.keyvaultName.value" 
+        --query "properties.outputs.keyvaultName.value" \
+        -o tsv)
+
+      echo "##vso[task.setvariable variable=KEYVAULT_NAME]$KEYVAULT_NAME"
 
 
