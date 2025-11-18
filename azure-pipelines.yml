@@ -20,7 +20,7 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      az group create --name $(RG_NAME) --location $(RG_LOCATION)
+      az group create --name $(RG_NAME) --location $(LOCATION)
 
 - task: AzureCLI@2
   displayName: "Deploy Storage Account"
