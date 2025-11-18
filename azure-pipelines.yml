@@ -32,7 +32,7 @@ steps:
       az deployment group create \
         --resource-group $(RG_NAME) \
         --template-file Infrastructure/st.bicep \
-        --output json > st.json
+        --query "properties.outputs.storageAccountName.value" 
 
 - task: AzureCLI@2
   displayName: "Deploy KeyVault"
@@ -44,6 +44,6 @@ steps:
       az deployment group create \
         --resource-group $(RG_NAME) \
         --template-file Infrastructure/kv.bicep \
-        --output json > kv.json
+        --query "properties.outputs.keyvaultName.value" 
 
 
