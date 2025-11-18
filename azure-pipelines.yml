@@ -1,0 +1,49 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- master
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+- group: EitanChavez-Variables
+
+steps:  
+- task: AzureCLI@2
+  displayName: Create RG
+  inputs:
+    azureSubscription: 'Arroyo_Challenge-Reto_EitanChavez'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      az group create --name $(RG_NAME) --location $(LOCATION)
+
+- task: AzureCLI@2
+  displayName: "Deploy Storage Account"
+  inputs:
+    azureSubscription: "Arroyo_Challenge-Reto_EitanChavez"
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az deployment group create \
+        --resource-group $(RG_NAME) \
+        --template-file Infrastructure/st.bicep \
+        --output json > st.json
+
+- task: AzureCLI@2
+  displayName: "Deploy KeyVault"
+  inputs:
+    azureSubscription: "Arroyo_Challenge-Reto_EitanChavez"
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az deployment group create \
+        --resource-group $(RG_NAME) \
+        --template-file Infrastructure/kv.bicep \
+        --output json > kv.json
+
+
