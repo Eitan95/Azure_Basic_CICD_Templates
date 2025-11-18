@@ -14,12 +14,13 @@ variables:
 
 steps:  
 - task: AzureCLI@2
+  displayName: Create RG
   inputs:
     azureSubscription: 'Arroyo_Challenge-Reto_EitanChavez'
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      az account show
+      az group create --name $(RG_NAME) --location eastus
 
 - task: AzureCLI@2
   displayName: "Deploy Storage Account"
