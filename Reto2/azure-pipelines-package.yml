@@ -1,0 +1,37 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  nodeVersion: '18.x'
+
+steps:
+  - task: NodeTool@0
+    displayName: 'Install $(nodeVersion)'
+    inputs:
+      versionSpec: $(nodeVersion)
+
+  - script: |
+      cd Reto2/app
+      npm install
+      npm run build
+    displayName: 'Build'
+
+  - task: ArchiveFiles@2
+    displayName: 'Zip File'
+    inputs:
+      rootFolderOrFile: '$(Build.SourcesDirectory)/Reto2/app'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/app.zip'
+      replaceExistingArchive: true
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publishing'
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/app.zip'
+      artifact: 'drop'

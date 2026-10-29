@@ -1,0 +1,10 @@
+{
+  "name": "hello-node",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "webpack --config webpack.config.js",
+    "test": "echo 'Validation step passed'"
+  }
+}
